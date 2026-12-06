@@ -9,7 +9,7 @@ import { OAuthCompletePage } from "@/features/auth/oauth-options";
 import { RegisterPage } from "@/features/auth/register-page";
 import { VerifyEmailPage } from "@/features/auth/verify-email-page";
 import { VerifyPendingPage } from "@/features/auth/verify-pending-page";
-import { DashboardPage } from "@/features/dashboard/dashboard-page";
+import { HomePage } from "@/features/dashboard/home-page";
 import { DevApiTestingPage } from "@/features/dev/dev-api-page";
 import { GroupDetailsPage } from "@/features/groups/group-details-page";
 import { NotificationsPage } from "@/features/notifications/notifications-page";
@@ -47,12 +47,12 @@ export const router = createBrowserRouter([
         element: <VerifyEmailPage />,
       },
       {
-        element: <ProtectedRoute />,
+        element: <AppShell />,
         children: [
+          { path: "/", element: <HomePage /> },
           {
-            element: <AppShell />,
+            element: <ProtectedRoute />,
             children: [
-              { path: "/", element: <DashboardPage /> },
               { path: "/oauth/complete", element: <OAuthCompletePage /> },
               { path: "/groups", element: <GroupsListPage /> },
               { path: "/groups/:groupId", element: <GroupDetailsPage /> },

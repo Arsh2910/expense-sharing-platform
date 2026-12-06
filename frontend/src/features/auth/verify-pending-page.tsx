@@ -6,6 +6,7 @@ import { AuthLayout } from "@/features/auth/auth-layout";
 interface VerifyPendingState {
   email?: string;
   displayName?: string;
+  from?: string;
 }
 
 export function VerifyPendingPage() {
@@ -21,6 +22,7 @@ export function VerifyPendingPage() {
           Already verified?{" "}
           <Link
             to="/login"
+            state={{ from: state?.from }}
             className="font-medium text-accent hover:text-accent-hover underline underline-offset-4"
           >
             Sign in
@@ -60,7 +62,7 @@ export function VerifyPendingPage() {
             </Link>
           </Button>
           <Button asChild variant="outline" className="flex-1">
-            <Link to="/login">
+            <Link to="/login" state={{ from: state?.from }}>
               Go to sign in
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>

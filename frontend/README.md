@@ -2,6 +2,12 @@
 
 Web client for the Expense Sharing Platform built with React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Router, and React Hook Form + Zod.
 
+## Visitor access
+
+The homepage (`/`) is public. Signed-out visitors see a labelled example dashboard with local sample groups, balances, and activity; no private account data is requested. Account actions such as adding an expense, creating a group, settling up, and opening private navigation show the existing sign-in/registration forms in a dialog. Closing it returns to the preview.
+
+Signing in continues to the requested page. Email registration still requires verification. Signed-in users see their actual dashboard, and direct links to private pages still require authentication. Backend authorization is unchanged.
+
 ## Getting Started
 
 1. Install dependencies:

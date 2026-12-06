@@ -16,9 +16,16 @@ import {
 } from "@/features/auth/auth.schemas";
 import { getErrorMessage } from "@/lib/api/errors";
 
-export function RegisterPage() {
+interface RegisterPageProps {
+  embedded?: boolean;
+  returnTo?: string;
+  onSignIn?: () => void;
+}
+
+export function RegisterPage({ embedded = false, returnTo: requestedReturnTo, onSignIn }: RegisterPageProps = {}) {
   const navigate = useNavigate();
-  const returnTo = (useLocation().state as { from?: string } | null)?.from;
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const returnTo = requestedReturnTo ?? from;
   const [showPassword, setShowPassword] = React.useState(false);
   const registerMutation = useRegisterMutation();
 
@@ -49,6 +56,7 @@ export function RegisterPage() {
         state: {
           email: response.data.email,
           displayName: response.data.displayName,
+          from: returnTo,
         },
       });
     } catch {
@@ -62,6 +70,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
+      embedded={embedded}
       title="Create your account"
       subtitle="Set up your SplitCircle profile to organize groups and shared expenses."
       footer={
@@ -70,6 +79,7 @@ export function RegisterPage() {
           <Link
             to="/login"
             state={{ from: returnTo }}
+            onClick={onSignIn ? (event) => { event.preventDefault(); onSignIn(); } : undefined}
             className="font-medium text-accent hover:text-accent-hover underline underline-offset-4"
           >
             Sign in

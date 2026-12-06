@@ -25,11 +25,18 @@ interface LoginLocationState {
   passwordResetMessage?: string;
 }
 
-export function LoginPage() {
+interface LoginPageProps {
+  embedded?: boolean;
+  returnTo?: string;
+  onRegister?: () => void;
+}
+
+export function LoginPage({ embedded = false, returnTo, onRegister }: LoginPageProps = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
   const state = (location.state as LoginLocationState | null) ?? null;
+  const destination = returnTo ?? state?.from;
 
   const [showPassword, setShowPassword] = React.useState(false);
   const loginMutation = useLoginMutation();
@@ -59,7 +66,7 @@ export function LoginPage() {
         variant: "success",
       });
       const target =
-        state?.from && state.from.startsWith("/") ? state.from : "/";
+        destination?.startsWith("/") && !destination.startsWith("//") ? destination : "/";
       navigate(target, { replace: true });
     } catch {
       // Handled via loginMutation.error
@@ -73,6 +80,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
+      embedded={embedded}
       title="Sign in"
       subtitle="Pick up where you left off with your groups and shared expenses."
       footer={
@@ -80,7 +88,8 @@ export function LoginPage() {
           New to SplitCircle?{" "}
           <Link
             to="/register"
-            state={{ from: state?.from }}
+            state={{ from: destination }}
+            onClick={onRegister ? (event) => { event.preventDefault(); onRegister(); } : undefined}
             className="font-medium text-accent hover:text-accent-hover underline underline-offset-4"
           >
             Create an account
@@ -201,7 +210,7 @@ export function LoginPage() {
             Sign in
           </Button>
         </form>
-        <OAuthOptions returnTo={state?.from} />
+        <OAuthOptions returnTo={destination} />
       </div>
     </AuthLayout>
   );

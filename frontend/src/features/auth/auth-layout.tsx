@@ -18,6 +18,7 @@ export interface AuthLayoutProps {
   subtitle: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  embedded?: boolean;
 }
 
 export function AuthLayout({
@@ -25,7 +26,17 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
+  embedded = false,
 }: AuthLayoutProps) {
+  if (embedded) {
+    return (
+      <div>
+        {children}
+        {footer && <div className="mt-6 border-t border-border-subtle pt-4 text-sm text-ink-secondary">{footer}</div>}
+      </div>
+    );
+  }
+
   return (
     <main className="grid min-h-dvh grid-rows-[auto_1fr] bg-canvas text-ink">
         <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">

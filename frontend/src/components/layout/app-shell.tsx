@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
   Activity,
+  Bell,
   ChevronDown,
   Code2,
   LayoutDashboard,
@@ -26,6 +27,8 @@ import {
 import { OnboardingProvider } from "@/features/onboarding/onboarding";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { BrandMark } from "@/features/auth/auth-layout";
+import { AuthPromptProvider } from "@/features/auth/auth-prompt";
+import { useAuthPrompt } from "@/features/auth/auth-prompt-context";
 import { useLogoutMutation } from "@/features/auth/auth.queries";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -36,32 +39,41 @@ interface NavItem {
   to: string;
   icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
+  authReason: string;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Overview", to: "/", icon: LayoutDashboard, end: true },
-  { label: "My Groups", to: "/groups", icon: Users },
-  { label: "Invitations", to: "/invitations", icon: Mail },
-  { label: "Activity", to: "/activity", icon: Activity },
-  { label: "Account Settings", to: "/settings", icon: Settings },
+  { label: "Overview", to: "/", icon: LayoutDashboard, end: true, authReason: "view your dashboard" },
+  { label: "My Groups", to: "/groups", icon: Users, authReason: "view your groups" },
+  { label: "Invitations", to: "/invitations", icon: Mail, authReason: "view your invitations" },
+  { label: "Activity", to: "/activity", icon: Activity, authReason: "view your activity" },
+  { label: "Account Settings", to: "/settings", icon: Settings, authReason: "manage your account" },
   ...(import.meta.env.DEV
-    ? [{ label: "API Testing (Dev)", to: "/dev/api-tests", icon: Code2 }]
+    ? [{ label: "API Testing (Dev)", to: "/dev/api-tests", icon: Code2, authReason: "test the API" }]
     : []),
 ] as const;
 
 function SidebarNav({ collapsed }: { collapsed: boolean }) {
+  const { user } = useAuth();
+  const requestAuth = useAuthPrompt();
   return (
     <nav
       aria-label="Main navigation"
       className="flex flex-1 flex-col gap-1 px-3 py-4"
     >
-      {NAV_ITEMS.map((item) => {
+      {NAV_ITEMS.filter((item) => user || item.to !== "/dev/api-tests").map((item) => {
         const Icon = item.icon;
         return (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
+            onClick={(event) => {
+              if (!user && item.to !== "/") {
+                event.preventDefault();
+                requestAuth({ reason: item.authReason, returnTo: item.to });
+              }
+            }}
             aria-label={item.label}
             title={collapsed ? item.label : undefined}
             className={({ isActive }) =>
@@ -94,10 +106,17 @@ function SidebarNav({ collapsed }: { collapsed: boolean }) {
 }
 
 function MobileNav() {
+  const { user } = useAuth();
+  const requestAuth = useAuthPrompt();
   return (
     <nav aria-label="Primary destinations" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border-subtle bg-chrome px-2 pb-[env(safe-area-inset-bottom)] lg:hidden">
-      {NAV_ITEMS.slice(0, 4).map(({ label, to, end, icon: Icon }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => cn(
+      {NAV_ITEMS.slice(0, 4).map(({ label, to, end, authReason, icon: Icon }) => (
+        <NavLink key={to} to={to} end={end} onClick={(event) => {
+          if (!user && to !== "/") {
+            event.preventDefault();
+            requestAuth({ reason: authReason, returnTo: to });
+          }
+        }} className={({ isActive }) => cn(
           "flex min-h-15 flex-col items-center justify-center gap-1 rounded-md px-1 text-center text-[11px] font-semibold focus-visible:-outline-offset-2",
           isActive ? "text-accent" : "text-ink-secondary hover:bg-surface-subtle",
         )}>
@@ -110,7 +129,12 @@ function MobileNav() {
 }
 
 export function AppShell() {
+  return <AuthPromptProvider><AppShellContent /></AuthPromptProvider>;
+}
+
+function AppShellContent() {
   const { user } = useAuth();
+  const requestAuth = useAuthPrompt();
   const logoutMutation = useLogoutMutation();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -163,7 +187,12 @@ export function AppShell() {
 
           <div className="flex items-center gap-1 sm:gap-3">
             <ThemeToggle />
-            <NotificationBell />
+            {user ? <NotificationBell /> : (
+              <Button variant="ghost" size="icon" aria-label="Notifications" onClick={() => requestAuth({ reason: "view your notifications", returnTo: "/notifications" })}>
+                <Bell className="size-5" aria-hidden="true" />
+              </Button>
+            )}
+            {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -217,6 +246,12 @@ export function AppShell() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => requestAuth({ reason: "use your own dashboard" })}>Sign in</Button>
+                <Button size="sm" className="hidden sm:inline-flex" onClick={() => requestAuth({ reason: "start your own circle", mode: "register" })}>Create account</Button>
+              </>
+            )}
           </div>
         </header>
 

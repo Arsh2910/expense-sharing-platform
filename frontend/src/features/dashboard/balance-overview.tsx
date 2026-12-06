@@ -38,29 +38,41 @@ export function BalanceOverview({ groups, userId }: { groups: GroupSummary[]; us
   return (
     <section aria-label="Balances by currency" className="grid gap-3 md:grid-cols-2">
       {[...byCurrency].sort(([a], [b]) => a.localeCompare(b)).map(([currency, { owed, owes, openGroups }]) => (
-        <div key={currency} className="min-w-0 rounded-xl bg-highlight p-5 text-on-highlight sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-bold">Net balance</h2>
-            <span className="text-xs font-semibold">{currency}</span>
-          </div>
-          <p className="mt-2 font-display text-3xl font-extrabold tracking-tight tabular-nums [overflow-wrap:anywhere]">
-            {owed < owes ? "−" : ""}{formatMoneyDisplay(owed < owes ? owes - owed : owed - owes, currency)}
-          </p>
-          <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-current/20 pt-4 text-sm">
-            <div className="min-w-0">
-              <dt className="flex items-center gap-1.5"><ArrowDownLeft className="size-4 shrink-0" aria-hidden="true" /> You’re owed</dt>
-              <dd className="mt-1 font-semibold tabular-nums [overflow-wrap:anywhere]">{formatMoneyDisplay(owed, currency)}</dd>
-            </div>
-            <div className="min-w-0">
-              <dt className="flex items-center gap-1.5"><ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /> You owe</dt>
-              <dd className="mt-1 font-semibold tabular-nums [overflow-wrap:anywhere]">{formatMoneyDisplay(owes, currency)}</dd>
-            </div>
-          </dl>
-          <p className="mt-3 text-xs font-medium">
-            {openGroups ? `${openGroups} ${openGroups === 1 ? "group" : "groups"} with an open balance` : "All your groups are settled up"}
-          </p>
-        </div>
+        <BalanceSummary key={currency} currency={currency} owed={owed} owes={owes} openGroups={openGroups} />
       ))}
     </section>
+  );
+}
+
+/** Shared presentation only; visitors can see an example without fetching account balances. */
+export function BalanceSummary({ currency, owed, owes, openGroups }: {
+  currency: string;
+  owed: bigint;
+  owes: bigint;
+  openGroups: number;
+}) {
+  return (
+    <div className="min-w-0 rounded-xl bg-highlight p-5 text-on-highlight sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-bold">Net balance</h2>
+        <span className="text-xs font-semibold">{currency}</span>
+      </div>
+      <p className="mt-2 font-display text-3xl font-extrabold tracking-tight tabular-nums [overflow-wrap:anywhere]">
+        {owed < owes ? "−" : ""}{formatMoneyDisplay(owed < owes ? owes - owed : owed - owes, currency)}
+      </p>
+      <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-current/20 pt-4 text-sm">
+        <div className="min-w-0">
+          <dt className="flex items-center gap-1.5"><ArrowDownLeft className="size-4 shrink-0" aria-hidden="true" /> You’re owed</dt>
+          <dd className="mt-1 font-semibold tabular-nums [overflow-wrap:anywhere]">{formatMoneyDisplay(owed, currency)}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="flex items-center gap-1.5"><ArrowUpRight className="size-4 shrink-0" aria-hidden="true" /> You owe</dt>
+          <dd className="mt-1 font-semibold tabular-nums [overflow-wrap:anywhere]">{formatMoneyDisplay(owes, currency)}</dd>
+        </div>
+      </dl>
+      <p className="mt-3 text-xs font-medium">
+        {openGroups ? `${openGroups} ${openGroups === 1 ? "group" : "groups"} with an open balance` : "All your groups are settled up"}
+      </p>
+    </div>
   );
 }
